@@ -1,0 +1,21 @@
+{
+  "name": "tracker-expense",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev:local": "concurrently -k -n db,api,web -c gray,blue,green \"npm run db:local\" \"npm run dev -w server\" \"npm run dev -w client\"",
+    "db:local": "node scripts/db.mjs",
+    "build": "npm run build -w server && npm run build -w client",
+    "start": "npm run start -w server",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "embedded-postgres": "^17.2.0-beta.15"
+  }
+}
