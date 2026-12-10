@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ClipboardPaste, Copy, ExternalLink, Mail, RefreshCw, RotateCcw, ShieldCheck, X } from 'lucide-react';
 import { api } from '../api';
@@ -109,6 +109,16 @@ export default function Inbox() {
   const [showAllProviders, setShowAllProviders] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const s = settings.data;
+
+  // Without a background poller (Vercel), check the mailbox quietly whenever this page opens.
+  const autoSynced = useRef(false);
+  useEffect(() => {
+    if (!s || autoSynced.current || !s.imap.enabled || s.imap.background) return;
+    autoSynced.current = true;
+    api.post<{ stored: number }>('/inbox/sync')
+      .then((r) => { if (r.stored) { list.reload(); settings.reload(); } })
+      .catch(() => { /* the Check now button reports errors */ });
+  }, [s]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function submitPaste(e: FormEvent) {
     e.preventDefault();
@@ -231,7 +241,7 @@ export default function Inbox() {
                   <li>Gmail's confirmation email will appear on this page. Click <em>Approve</em>.</li>
                   <li>Create a Gmail filter, e.g. <code>from:(gcash.com OR maya.ph OR bpi.com.ph)</code>, and choose <em>Forward it to</em> this address.</li>
                 </ol>
-                <p className="small muted">Or just forward any receipt email by hand. New mail is checked every {Math.round(s.imap.intervalSec / 60)} min.</p>
+                <p className="small muted">Or just forward any receipt email by hand. {s.imap.background ? <>New mail is checked every {Math.round(s.imap.intervalSec / 60)} min.</> : <>New mail is checked when you open this page and once a day.</>}</p>
                 {s.imap.lastError && <p className="error small">Mailbox error: {s.imap.lastError}</p>}
               </>
             ) : (

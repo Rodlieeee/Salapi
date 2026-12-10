@@ -87,7 +87,8 @@ let lastError: string | null = null;
 let lastRun: Date | null = null;
 
 export function imapStatus() {
-  return { enabled: imapEnabled, lastRun, lastError, intervalSec: cfg.intervalSec };
+  // On Vercel nothing runs in the background: mail is checked when the inbox page opens and by the daily cron.
+  return { enabled: imapEnabled, lastRun, lastError, intervalSec: cfg.intervalSec, background: !process.env.VERCEL };
 }
 
 /** Fetch unread messages, ingest the ones we can route, mark them read. Returns how many were stored. */

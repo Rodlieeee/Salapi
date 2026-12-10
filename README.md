@@ -82,7 +82,31 @@ client/src/
   components/             forms, charts, budget gauge, toasts
 ```
 
-## Production
+## Deploying to Vercel
+
+The repo is ready for Vercel: the React app is served from Vercel's CDN and the Express API runs as one serverless function (`api/index.js`, configured in `vercel.json`).
+
+1. **Import the repo** at https://vercel.com/new and leave the build settings alone (`vercel.json` sets them).
+2. **Environment variables** (Project → Settings → Environment Variables):
+
+   | Name | Value |
+   |---|---|
+   | `DATABASE_URL` | Supabase **Transaction pooler** URI (Connect → Transaction pooler, port **6543**); suits serverless better than the session pooler |
+   | `VITE_SUPABASE_URL` | `https://YOUR-PROJECT-REF.supabase.co` |
+   | `VITE_SUPABASE_ANON_KEY` | your publishable key |
+   | `CRON_SECRET` | any long random string (protects the daily job) |
+   | `PG_POOL_MAX` | `1` |
+   | `IMAP_USER`, `IMAP_PASSWORD` | optional, for Gmail receipt forwarding |
+3. **Deploy**, then in Supabase → Authentication → URL Configuration set **Site URL** to your Vercel URL (e.g. `https://salapi.vercel.app`) and add `https://salapi.vercel.app/reset-password` to **Redirect URLs**.
+
+**What changes on Vercel.** Serverless functions don't run in the background, so:
+- a **daily cron** (`/api/cron`, 06:00 Philippine time) posts auto-pay recurring bills and checks the receipts mailbox (the Hobby plan allows one cron run a day);
+- the receipts inbox also checks the mailbox each time you open it, and **Check now** still works;
+- migrations run on each function instance's first request.
+
+Every push to `main` redeploys automatically.
+
+## Production (own server)
 
 ```
 npm run build

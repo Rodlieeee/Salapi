@@ -31,8 +31,7 @@ export async function migrate(): Promise<void> {
       const msg = (err as Error).message || String(err);
       // Wrong password won't fix itself by retrying.
       if (attempt >= retries || /password|authentication|tenant|user.*not found/i.test(msg)) {
-        console.error(`\nCould not connect to PostgreSQL: ${msg}\n${connectionHint()}\n`);
-        process.exit(1);
+        throw new Error(`Could not connect to PostgreSQL: ${msg}\n${connectionHint()}`);
       }
       console.log(`Waiting for PostgreSQL... (${attempt}/${retries}) ${msg}`);
       await new Promise((r) => setTimeout(r, 2000));

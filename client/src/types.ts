@@ -48,6 +48,6 @@ export interface InboxReceipt {
 }
 export interface InboxSettings {
   forwardingAddress: string | null; webhookPath: string; auto_confirm: boolean;
-  imap: { enabled: boolean; lastRun: string | null; lastError: string | null; intervalSec: number };
+  imap: { enabled: boolean; lastRun: string | null; lastError: string | null; intervalSec: number; background: boolean };
   providers: { id: string; name: string; wallet_id: number | null }[];
 }
